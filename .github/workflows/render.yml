@@ -1,0 +1,30 @@
+name: Render MP4
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Unzip & Install
+        run: |
+          unzip -q molasses-project-ready.zip
+          SUBDIR=$(find . -maxdepth 2 -name "package.json" -printf "%h\n" | head -n 1)
+          echo "SUBDIR=$SUBDIR" >> $GITHUB_ENV
+          cd "$SUBDIR"
+          npm install --silent
+      - name: Render Video
+        run: |
+          cd "$SUBDIR"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgbm1 libnss3 libasound2
+          xvfb-run -a npx remotion render MolassesShortSub "$GITHUB_WORKSPACE/MolassesShortSub.mp4" --frames=0-1439 --gl=swangle --timeout=180000
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: MolassesShortSub-Video
+          path: MolassesShortSub.mp4
+          
