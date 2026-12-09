@@ -4,6 +4,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,13 +19,16 @@ jobs:
           npm install --silent
           npx remotion browser ensure
       - name: Render Video
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
         run: |
           cd "$SUBDIR"
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgbm1 libnss3 libasound2 libatk-bridge2.0-0 libgtk-3-0
-          xvfb-run -a npx remotion render MolassesShortSub "$GITHUB_WORKSPACE/MolassesShortSub.mp4" --frames=0-1439 --gl=swangle --timeout=180000
+          xvfb-run -a npx remotion render src/index.ts MolassesShort "$GITHUB_WORKSPACE/MolassesShort.mp4" --gl=swangle --concurrency=2 --scale=0.67 --jpeg-quality=85 --timeout=180000
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: MolassesShortSub-Video
-          path: MolassesShortSub.mp4
+          name: MolassesShort-Video
+          path: MolassesShort.mp4
+          
